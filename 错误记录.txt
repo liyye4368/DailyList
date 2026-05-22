@@ -1,0 +1,12 @@
+1.桌宠交互无响应
+（只有一个悬浮窗过于单一 所以做了一个桌宠）在宠物区域的 DOM 层级出错 鼠标操作没反应 ：Electron 无边框窗口通过drag 实现拖拽移动。该 CSS 属性会吞噬所有子元素的鼠标事件 。前三次修复都在宠物区域的父级或 SVG 上尝试叠加。
+对PetWidget 的拖拽区域布局进行重构 外层 div 完全不加 drag，仅三个窄条区域设置为可拖拽
+2.问题一：不设置日期就没有提醒
+ 任务改日期后 reminded 标记没重置。提醒触发一次后 reminded 变为
+  true，用户把任务移到另一天时，reminded 依然是 true，导致新日期上不再提醒。
+在改日期时同步重置 reminded: false
+如果 date 为空则默认今天
+
+3.通知不稳定 / 别人电脑上完全没通知
+ 缺少 appIdWindows 通知系统通过 AppUserModelID 来识别这条通知是哪个应用发的 
+electron/main.ts 行首加入 app.setAppUserModelId('com.dailylist.app')，必须在 app.whenReady() 之前调用。
